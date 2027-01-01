@@ -2,12 +2,14 @@
 
 **By Marcus**
 
-Cellula Hub script repository.
+Cellula Hub scripts and releases.
 
-## Discord
+## Turbo Soccer AI
 
-Join the community: https://discord.gg/ZV4T5qJpRc
+The Turbo Soccer AI script is in [Cellula_Turbo_Soccer.lua](Cellula_Turbo_Soccer.lua).
 
-## Files
+Discord: https://discord.gg/ZV4T5qJpRc
 
-The Lua script and logo are being prepared for upload.
+Logo: [Cellula Hub logo](assets/cellula-hub-logo.png)
+
+The Turbo Soccer AI port retains the original Nightline Research attribution and third-party licenses. The Nexto/Necto-derived portions are CC BY-NC-SA 4.0 and are not for commercial use.
