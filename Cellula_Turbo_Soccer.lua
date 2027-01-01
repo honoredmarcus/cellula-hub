@@ -996,8 +996,7 @@ function Turbo.driver(opts)
 
 	function D.world() return world end
 
-	-- live match wins, otherwise free play. (can't use the HUD pill for this, it says Free Play in matches too)
-	function D.attach()
+	-- live match wins, otherwise free play. (can't use the HUD pill for this, it says Free Play in matches too)	function D.attach()
 		local p = Turbo.findPrediction()
 		if p then
 			local view = Turbo.matchView(p)
@@ -1101,7 +1100,7 @@ function Turbo.driver(opts)
 					if D.onDecision then D.onDecision(D) end
 				end)
 				D.deciding = false
-				if not ok then warn("[Cellula Hub] decision failed: " .. tostring(err)) task.wait(0.5) end
+				if not ok then warn("[Nightline] decision failed: " .. tostring(err)) task.wait(0.5) end
 			end
 		end
 	end)
@@ -1144,35 +1143,33 @@ return Turbo
 
 end
 return (function(...)
--- Cellula Hub — Turbo Soccer AI
--- By Marcus | Discord: https://discord.gg/ZV4T5qJpRc
--- Cellula Hub logo: https://raw.githubusercontent.com/honoredmarcus/cellula-hub/main/assets/cellula-hub-logo.png
+-- Nightline Research: Turbo Soccer
 -- lets flyguy / Nexto / Necto drive your car. everything runs locally in luau, no server, no key.
 -- Nexto + Necto by Rolv-Arild and contributors (github.com/Rolv-Arild/Necto), CC BY-NC-SA 4.0, same license here.
-local MODULES = ... or getgenv().CellulaHubModules -- build.py fills this, dev reads src/
-local VERSION = "1.0"
-local SITE = getgenv().CellulaHubSite or "https://etherealhub.cc"
-local DEV = getgenv().CellulaHubDev
+local MODULES = ... or getgenv().NightlineModules -- build.py fills this, dev reads src/
+local VERSION = "1.2"
+local SITE = getgenv().NightlineSite or "https://etherealhub.cc"
+local DEV = getgenv().NightlineDev
 local Http = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 
-if getgenv().CellulaHub then pcall(getgenv().CellulaHub.unload) end
+if getgenv().NightlineResearch then pcall(getgenv().NightlineResearch.unload) end
 local App = {}
-getgenv().CellulaHub = App
+getgenv().NightlineResearch = App
 
 local function folder(p) if not isfolder(p) then makefolder(p) end end
-folder("CellulaHub") folder("CellulaHub/research") folder("CellulaHub/cache")
+folder("Nightline") folder("Nightline/research") folder("Nightline/cache")
 
 local function module(name)
 	if MODULES and MODULES[name] then return MODULES[name] end
-	return assert(loadstring(readfile("CellulaHub/src/" .. name .. ".lua"), "@" .. name))
+	return assert(loadstring(readfile("Nightline/src/" .. name .. ".lua"), "@" .. name))
 end
 
 -- weights are big (flyguy ~35MB, nexto 2.4, necto 0.9) so cache after the first download
 local function weights(name)
-	if DEV then return readfile("CellulaHub/build/" .. name .. "_weights.txt") end
-	local path = "CellulaHub/cache/" .. name .. "-v1.txt"
+	if DEV then return readfile("Nightline/build/" .. name .. "_weights.txt") end
+	local path = "Nightline/cache/" .. name .. "-v1.txt"
 	if isfile(path) then return readfile(path) end
 	-- site caps files at 25MB, flyguy is split
 	local PARTS = {flyguy = 3}
@@ -1193,9 +1190,9 @@ end
 
 local Library
 do
-	local src = DEV and isfile("VXNQR/lib/CellulaHub.lua") and readfile("VXNQR/lib/CellulaHub.lua") or game:HttpGet(SITE .. "/lib/Nightline.lua")
+	local src = DEV and isfile("VXNQR/lib/Nightline.lua") and readfile("VXNQR/lib/Nightline.lua") or game:HttpGet(SITE .. "/lib/Nightline.lua")
 	if setthreadidentity then pcall(setthreadidentity, 8) end
-	Library = assert(loadstring(src, "@CellulaHub"))()
+	Library = assert(loadstring(src, "@Nightline"))()
 end
 local Options, Toggles = Library.Options, Library.Toggles
 local function say(t) Library:Notify({Title = "Cellula Hub", Description = t, Time = 5}) end
@@ -1233,7 +1230,7 @@ App.driver = D
 
 local viewport = workspace.CurrentCamera.ViewportSize
 local width, height = math.min(780, viewport.X - 40), math.min(520, viewport.Y - 60)
-local Window = Library:CreateWindow({Title = "Cellula Hub", Footer = "Turbo Soccer | by Marcus | v" .. VERSION .. " | RightShift to hide",
+local Window = Library:CreateWindow({Title = "Cellula Hub", Footer = "Turbo Soccer | v" .. VERSION .. " | RightShift to hide",
 	Center = true, AutoShow = true, Resizable = true, Size = UDim2.fromOffset(width, height), NotifySide = "Right", ShowCustomCursor = false})
 local Tabs = {
 	Drive = Window:AddTab("Drive", "zap"),
@@ -1281,7 +1278,7 @@ local function saveRun(tag)
 	if not s then say("Nothing to save yet") return end
 	s.events = D.stats.events
 	s.version, s.placeVersion, s.savedAt = VERSION, game.PlaceVersion, os.time()
-	local fname = ("CellulaHub/research/%s_%s_%d.json"):format(tag or "run", s.brain:gsub("%W", ""), os.time())
+	local fname = ("Nightline/research/%s_%s_%d.json"):format(tag or "run", s.brain:gsub("%W", ""), os.time())
 	writefile(fname, Http:JSONEncode(s))
 	return fname
 end
@@ -1319,7 +1316,7 @@ bench:AddButton({Text = "Run benchmark", Primary = true, Func = function()
 		end
 		Options.Brain:SetValue(keep)
 		if #report > 0 then
-			local file = ("CellulaHub/research/benchmark_%d.json"):format(os.time())
+			local file = ("Nightline/research/benchmark_%d.json"):format(os.time())
 			writefile(file, Http:JSONEncode({version = VERSION, placeVersion = game.PlaceVersion, trials = report}))
 			local out = {}
 			for _, s in report do table.insert(out, ("%s: %d goals, %d shots, %d touches"):format(s.brain, s.goals, s.shots, s.touches)) end
@@ -1334,17 +1331,15 @@ end})
 
 -- about tab
 local about = Tabs.About:AddGroupbox({Name = "Cellula Hub", Side = "Left"})
-about:AddLabel("Cellula Hub by Marcus", true)
 about:AddLabel("Discord: https://discord.gg/ZV4T5qJpRc", true)
-about:AddLabel("Logo: https://raw.githubusercontent.com/honoredmarcus/cellula-hub/main/assets/cellula-hub-logo.png", true)
 about:AddLabel("Turbo Soccer's Free Play runs its own physics on your computer, and it uses Rocket League's numbers: the same car speed, ball size, boost pads and jump timings. So AIs trained in Rocket League can read it.", true)
 about:AddLabel("This script feeds the game's state to the real flyguy, Nexto and Necto networks, rebuilt in Luau, and sends their choice to your car 15 times a second. Nothing runs on a server.", true)
 about:AddLabel("Free and open source. Read the paper and the code at etherealhub.cc/research.", true)
 local credits = Tabs.About:AddGroupbox({Name = "Credits", Side = "Right"})
 credits:AddLabel("flyguy: adventure-gpt, github.com/adventure-gpt/flyguy (MIT). Its wiring is the Janelia FlyEM male fruit fly connectome (CC BY 4.0).", true)
 credits:AddLabel("Nexto and Necto: Rolv-Arild and contributors, github.com/Rolv-Arild/Necto. License: CC BY-NC-SA 4.0 (free, no commercial use, share alike).", true)
-credits:AddLabel("Original research and AI implementations: Nightline Research. Cellula Hub integration and UI: Marcus.", true)
-credits:AddLabel("Turbo Soccer is not made by or linked to Cellula Hub.", true)
+credits:AddLabel("Luau port, Turbo Soccer bridge and research: Nightline Research.", true)
+credits:AddLabel("Turbo Soccer is not made by or linked to Nightline.", true)
 
 local function applyOptions()
 	D.beta = 1 - (Options.Randomness.Value / 100)
@@ -1493,7 +1488,7 @@ function App.unload()
 	pcall(function() renderConn:Disconnect() end)
 	for _, l in lines do pcall(function() l:Remove() end) end
 	pcall(D.destroy)
-	if getgenv().CellulaHub == App then getgenv().CellulaHub = nil end
+	if getgenv().NightlineResearch == App then getgenv().NightlineResearch = nil end
 end
 Library:OnUnload(App.unload)
 
