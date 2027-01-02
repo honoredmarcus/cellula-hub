@@ -35,13 +35,13 @@ local function b64decode(s)
 	for i = 1, 64 do map[string.byte(chars, i)] = i - 1 end
 	s = s:gsub("[^%w%+/=]", "")
 	local n = #s
-	local out = buffer.create(n // 4 * 3)
+	local out = buffer.create(math.floor(n / 4) * 3)
 	local o = 0
 	for i = 1, n, 4 do
 		local a, b, c, d = string.byte(s, i, i + 3)
 		local x = map[a] * 262144 + map[b] * 4096 + (map[c] or 0) * 64 + (map[d] or 0)
-		buffer.writeu8(out, o, x // 65536) o += 1
-		if c ~= 61 then buffer.writeu8(out, o, (x // 256) % 256) o += 1 end
+		buffer.writeu8(out, o, math.floor(x / 65536)) o += 1
+		if c ~= 61 then buffer.writeu8(out, o, (math.floor(x / 256)) % 256) o += 1 end
 		if d ~= 61 then buffer.writeu8(out, o, x % 256) o += 1 end
 	end
 	return out, o
@@ -1306,7 +1306,7 @@ bench:AddButton({Text = "Run benchmark", Primary = true, Func = function()
 			local secs = Options.BenchSecs.Value
 			while benching and D.stats.ticks < secs * 120 do
 				if not D.on then benching = false break end
-				benchLabel:SetText(("%s: %d / %d s"):format(name, D.stats.ticks // 120, secs))
+				benchLabel:SetText(("%s: %d / %d s"):format(name, math.floor(D.stats.ticks / 120), secs))
 				task.wait(0.5)
 			end
 			local s = D.summary()
